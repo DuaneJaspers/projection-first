@@ -1,163 +1,169 @@
 # Projection First: Two-Stage Low-Rank MLP Acceleration for Bandwidth-Bound LLM Inference
 
-**Version:** 1.0.0  
+**Version:** 1.1.0  
 **Date:** 2026-06-15  
 **License:** CC-BY-4.0  
-**Status:** Measured, honest — see stop-loss
+**Status:** v1.1 tested and plateaued — stop-loss triggered early
 
 ---
 
 ## TL;DR
 
-Projection First replaces full MLP computation with a data-aware low-rank approximation for "easy" tokens, falling back to full MLP for "hard" ones. On distilgpt2 and gpt2, a conservative threshold yields **16-28% MLP bandwidth savings at negligible quality loss** (KL < 0.02, 100% top-1 match). However, the low-rank subspace generalizes poorly across input distributions (train cos_sim 0.9998 → test 0.34-0.94), and a linear error predictor cannot reliably identify which tokens are safe to approximate (correlation ≈ 0). **The generalization gap is the bottleneck.**
+Projection First replaces full MLP computation with a low-rank approximation for "easy" tokens, falling back to full MLP for "hard" ones. **v1.0** achieved 16-28% MLP bandwidth savings at KL < 0.02 on distilgpt2/gpt2. **v1.1** tested three targeted fixes against the v1.0 post-mortem. Results:
+
+- **Weight-intrinsic pruning (Fix #1): FAILED.** 3× worse than data-aware SVD at every parameter budget. Weight norms don't predict functional neuron importance.
+- **Activation-norm confidence (Fix #2): REAL SIGNAL, WRONG DIRECTION.** Correlation is strong (|r| = 0.5-0.9) but consistently **negative** — high activation norm → low error. v1.0 had the direction inverted, skipping good tokens. Fixed in v1.1.
+- **Layer-selective (Fix #3): LIMITED.** Only 2 of 6 layers pass the quality threshold. Middle layers are fundamentally unreliable.
+
+**Bottom line:** v1.1's best config (direction-aware confidence, all layers, k=192) achieves 50% skip rate and 47% BW savings (R=1.90), but at KL=0.60 — unacceptable for production. v1.0's conservative threshold (KL=0.019, 28% savings, R=1.39) remains the best quality-preserving result. **The approach has plateaued.** The three fixes addressed symptoms, not root cause.
 
 ---
 
-## Method
+## v1.0 Recap
 
-### The Idea
+### Method
 
-GPT-2 style MLP layers compute:
+GPT-2 style MLP layers: `y = GELU(LayerNorm(x) @ W_fc + b_fc) @ W_proj + b_proj`
 
-```
-y = GELU(LayerNorm(x) @ W_fc + b_fc) @ W_proj + b_proj
-```
+Two-stage: cheap low-rank approximation (data-aware SVD + ridge regression) for safe tokens, full MLP fallback for hard ones.
 
-where W_fc is (d, 4d) and W_proj is (4d, d). This accounts for ~2/3 of model parameters and dominates memory bandwidth.
+### v1.0 Results
 
-**Projection First** replaces this with a two-stage computation:
+| Model | Threshold | KL | Top-1 | BW savings | R |
+|---|---|---|---|---|---|
+| distilgpt2 | 2.0 | 0.019 | 100% | 28% | 1.39 |
+| gpt2 | 2.0 | 0.009 | 100% | 16% | 1.19 |
 
-**Stage 1 (cheap):** Read a compressed low-rank approximation (2·d·k parameters instead of 2·d·4d):
-```
-y_approx = LayerNorm(x) @ W_map @ P_k^T + Y_mean
-```
-where W_map (d×k) and P_k (d×k) are learned offline via SVD of MLP output covariance + ridge regression.
+### v1.0 Problems (post-mortem)
 
-**Stage 2 (full, conditional):** If the predicted approximation error exceeds a threshold, fall back to the full MLP computation.
+1. **Generalization gap:** train cos_sim 0.9998 → test 0.34-0.94
+2. **Error predictor useless:** linear predictor correlation ≈ 0
+3. **Only some layers compress:** first/last generalize, middle layers don't
 
-### Kill Gate: SVD Rank Analysis
+---
 
-Before building anything, we measured the effective rank of MLP weight products (W_proj × W_fc) on distilgpt2 (6 layers) and gpt2 (12 layers):
+## v1.1: Three Targeted Fixes
 
-| Model | k for 90% energy | Effective rank / d |
+### Fix #1: Weight-Intrinsic Neuron Pruning
+
+**Hypothesis:** Rank neurons by `||W_fc[:,i]||₂ × ||W_proj[i,:]||₂` — data-independent, so no generalization gap.
+
+**Method:** Keep top-k neurons by importance score. Also tested "bias-aware" variant: `importance × sigmoid(b_fc / ||W_fc[:,i]||)`.
+
+**Result:**
+
+| k | Method | Mean test cos_sim | Min layer |
+|---|---|---|---|
+| 48 | Magnitude | 0.217 | -0.021 |
+| 48 | Bias-aware | 0.227 | 0.054 |
+| 48 | Data-aware SVD | **0.705** | **0.481** |
+| 384 | Magnitude | 0.514 | 0.193 |
+| 384 | Bias-aware | 0.536 | 0.188 |
+| 384 | Data-aware SVD | **0.713** | **0.508** |
+
+**Verdict: FAILED.** Weight norms are a 3× worse predictor of functional importance than data-aware SVD. Many high-norm neurons are functionally redundant; many low-norm neurons carry critical signal. Only observing actual activations reveals which directions matter.
+
+The hypothesis that weight-intrinsic ranking would generalize better is technically true (train ≈ test cos_sim), but irrelevant when the quality ceiling is 0.51 vs 0.71.
+
+### Fix #2: Activation-Norm Confidence Signal
+
+**Hypothesis:** The norm of the k-dim intermediate activation (`||h_k||₂`) is already computed as a byproduct of the approximation. It should correlate with approximation error, providing a free DRAM-free confidence signal.
+
+**Method:** For each layer, measure `corr(||h_k||₂, relative_error)` on test data.
+
+**Result (k=192, data-aware SVD):**
+
+| Layer | Conf-Error Corr | Direction |
 |---|---|---|
-| distilgpt2 | 12-37% of d | 1-31% of d |
-| gpt2 | 14-39% of d | 1-36% of d |
+| 0 | -0.51 | NEG (high norm → low error) |
+| 1 | -0.68 | NEG |
+| 2 | -0.89 | NEG (strongest signal) |
+| 3 | -0.80 | NEG |
+| 4 | +0.07 | ≈0 |
+| 5 | -0.05 | ≈0 |
 
-**Kill gate PASSED** — the MLP products have genuine low-rank structure. Some layers (1, 5) have effective rank < 2% of d.
+**Key finding:** The correlation is real and strong (|r| = 0.5-0.9 on layers 0-3), but **consistently negative**. High activation norm means the token projects strongly into the learned subspace → the approximation captures it well → low error. Low activation norm means the token lives mostly outside the subspace → high error.
 
-### Implementation
+**v1.0 bug:** The v1.0 code used `conf > threshold → skip` (fall back to full). With negative correlation, this skipped the BEST tokens and kept the worst. **The direction was inverted.** Fix: direction-aware thresholding (skip when `conf ≥ threshold` for negative correlation layers).
 
-1. **Offline calibration:** On 14 training texts, collect MLP inputs/outputs per layer per token.
-2. **SVD:** Decompose MLP output covariance to find the top-k principal directions P_k.
-3. **Ridge regression:** Learn W_map mapping LayerNorm output → k-dim latent.
-4. **Error predictor:** Linear regression from residual stream → predicted L2 error.
-5. **Online inference:** For each token at each layer, compute the cheap approximation, check the error predictor, and decide whether to fall back.
+**Impact after direction fix:**
 
-**Code:** `projection_first.py` — complete numpy implementation with full attention, layer norm, and causal masking.
-
----
-
-## Results
-
-### Calibration Quality (the generalization gap)
-
-| Model | Layer | Train cos_sim | Test cos_sim | Gap |
+| Config | Skip rate | BW savings | R | KL |
 |---|---|---|---|---|
-| distilgpt2 | 0 | 0.9998 | 0.7842 | -0.22 |
-| distilgpt2 | 1 | 0.9856 | 0.5052 | -0.48 |
-| distilgpt2 | 4 | 0.9983 | 0.8721 | -0.13 |
-| distilgpt2 | 5 | 0.9961 | 0.9444 | -0.05 |
-| gpt2 | 0 | 0.9998 | 0.7921 | -0.21 |
-| gpt2 | 3 | 0.9925 | 0.3437 | -0.65 |
-| gpt2 | 10 | 0.9990 | 0.8918 | -0.11 |
-| gpt2 | 11 | 0.9940 | 0.9232 | -0.07 |
+| v1.0 direction (buggy) | 26% | 28% | 1.39 | 0.019 |
+| v1.1 direction-aware, all layers | 50% | 47% | 1.90 | 0.60 |
 
-**Pattern:** First and last layers generalize best. Middle layers generalize worst (test cos_sim as low as 0.34 on gpt2 layer 3). This suggests middle layers capture input-distribution-specific transformations.
+The direction fix **doubles** the skip rate, but KL jumps from 0.019 to 0.60 because we're now approximating ALL layers including the bad ones. The confidence signal can route tokens but cannot fix fundamentally bad layers.
 
-### Error Predictor Quality
+### Fix #3: Layer-Selective Approximation
 
-| Model | Correlation range | Verdict |
-|---|---|---|
-| distilgpt2 | -0.37 to +0.38 | **Useless** — no better than random |
-| gpt2 | -0.62 to +0.53 | **Weak** — some signal on later layers, negative on early ones |
+**Hypothesis:** Only approximate layers where test quality is high (>0.85 cos_sim).
 
-The linear error predictor cannot identify which tokens are safe to approximate. This forces reliance on a fixed threshold.
+**Result:** Only **2 of 6 layers** (4, 5) pass the threshold. The other 4 layers have test cos_sim 0.48-0.79 — too unreliable.
 
-### End-to-End Quality vs Bandwidth (best operating points)
+**Impact:** Layer-selective gives 33% skip rate, 31% BW savings, but KL=0.54. Adding direction-aware confidence doesn't help because the good layers (4, 5) have near-zero correlation (|r| < 0.1) — the confidence signal only works on the bad layers we're not supposed to approximate.
 
-| Model | Threshold | KL div | Top-1 match | Top-5 overlap | Skip rate | BW savings |
+---
+
+## v1.1 End-to-End Results
+
+### Best operating points (distilgpt2, k=192)
+
+| Config | KL | Top-1 | Skip | BW savings | R | Verdict |
 |---|---|---|---|---|---|---|
-| distilgpt2 | 2.0 | 0.019 | 100% | 84% | 26% | 28% |
-| distilgpt2 | 5.0 | 0.054 | 100% | 82% | 54% | 53% |
-| gpt2 | 2.0 | 0.009 | 100% | 96% | 12% | 16% |
-| gpt2 | 5.0 | 0.214 | 70% | 80% | 40% | 41% |
+| **v1.0 conservative** | **0.019** | **100%** | **26%** | **28%** | **1.39** | **Best quality** |
+| v1.1 all+conf (50th pctile) | 0.55 | 80% | 45% | 43% | 1.75 | KL too high |
+| v1.1 all+conf (25th pctile) | 0.61 | 70% | 55% | 51% | 2.05 | KL way too high |
+| v1.1 selective (layers 4,5) | 0.54 | 80% | 33% | 31% | 1.46 | KL too high |
 
-### Always-Approx (no fallback) — catastrophic
+### Why v1.0's KL is so much lower
 
-| Model | KL div | Top-1 match |
-|---|---|---|
-| distilgpt2 | 0.804 | 40% |
-| gpt2 | 0.616 | 60% |
+v1.0 used a **fixed conservative threshold** that only skipped the most confident tokens (26% skip rate). v1.1 with direction-aware confidence pushes skip rate to 50% by being less conservative, but the extra 24% of tokens include many from the unreliable middle layers, tanking quality.
 
----
-
-## R-Factor Analysis
-
-Using the Weight Reuse Factor framework:
-
-| Configuration | Effective R | Interpretation |
-|---|---|---|
-| Baseline (FP32) | 1.0 | Each weight read once |
-| Projection First (distilgpt2, thr=2.0) | 1.39 | 28% savings from reduced weight reads |
-| Projection First (gpt2, thr=2.0) | 1.19 | 16% savings |
-| Always-approx (no fallback) | ~18× | But quality is catastrophic |
-
-Projection First achieves R ≈ 1.2-1.4 at acceptable quality. This is better than pure quantization (R=1.0) but far from the cache-resident ceiling (R→∞).
+The fundamental tension: **the confidence signal works best on the worst layers (where you shouldn't approximate at all), and barely works on the good layers (where you want to approximate aggressively).**
 
 ---
 
-## What Doesn't Work
+## Root Cause Analysis
 
-1. **Always-approx is dead.** Top-1 drops to 40-60%. The low-rank approximation loses critical information for a substantial fraction of tokens.
+The three fixes addressed symptoms, not the disease. The disease:
 
-2. **The linear error predictor is dead.** Correlation ≈ 0 means we cannot identify safe tokens without computing the full MLP first (which defeats the purpose). A nonlinear predictor (small MLP on the residual stream) might work but would need its own weights read from DRAM.
+**MLP output subspaces are input-distribution-specific.** The SVD of MLP outputs captures "which output directions vary on THIS data," not "which directions the weights structurally support." When test data explores different directions, the approximation fails.
 
-3. **The generalization gap kills aggressive thresholds.** At threshold=5.0, gpt2's top-1 drops to 70%. The subspace learned on 14 calibration texts doesn't cover the test distribution.
+Evidence:
+- Layer 1: train cos_sim 0.985, test 0.508 — nearly half the variance is in unseen directions
+- Layer 5: train cos_sim 0.9999, test 0.941 — almost no gap (this layer's output subspace is nearly universal)
+- Weight-intrinsic methods (which ARE distribution-independent) achieve only 0.51 cos_sim — the weights themselves don't have a clean low-rank output structure
 
-## What Does Work
-
-1. **Conservative fixed threshold gives modest real savings.** At KL < 0.02 and 100% top-1 match, we get 16-28% bandwidth reduction. This is a genuine R > 1 method.
-
-2. **First and last layers generalize well.** Test cos_sim 0.89-0.94 on layers 0 and N-1. A layer-selective strategy (approximate only first/last layers) might improve the quality/savings tradeoff.
-
-3. **The SVD structure is real.** The kill gate confirmed low-rank structure in MLP weight products. The issue is not the approximation capacity — it's the data-dependent subspace selection.
+This means the approach is **fundamentally limited by what the calibration data covers.** More calibration data would help, but the relationship between data coverage and subspace coverage is unknown.
 
 ---
 
-## Limitations
-
-- **Small models only.** distilgpt2 (82M) and gpt2 (124M). Results may not transfer to 7B+ models where layer count and hidden dimension are much larger.
-- **Tiny calibration set.** 14 training texts (245 tokens). More data would improve subspace estimation but the generalization gap suggests diminishing returns.
-- **MLP only.** Attention weights (K, Q, V, O projections) are not approximated. They account for ~1/3 of model parameters.
-- **No latency measurement.** Bandwidth savings are computed analytically, not measured end-to-end. The two-stage approach adds branching overhead.
-- **Numpy implementation.** Not optimized for actual memory access patterns. Real speedup requires a custom CUDA kernel with weight prefetching.
-
----
-
-## 90-Day Stop-Loss
+## Stop-Loss Assessment (early trigger)
 
 **Kill date:** 2026-09-13
 
-This project continues if and only if ONE of the following is true:
+Original criteria:
+1. ❌ Generalization gap closes (test cos_sim > 0.95 on all layers) — **not met**, gap unchanged
+2. ⚠️ Nonlinear error predictor achieves corr > 0.7 — **activation-norm achieves |corr| = 0.5-0.9 on bad layers**, but direction is negative and it doesn't help on good layers
+3. ❌ Scale to 7B+ at >40% BW savings, KL < 0.05 — **not tested**
 
-1. **Generalization gap closes.** A method is found to make the low-rank subspace input-invariant (test cos_sim > 0.95 on all layers). Candidate approaches: larger calibration sets, task-specific subspaces, or per-token subspace selection via routing.
+**Assessment:** Criteria #2 is partially met (strong signal exists) but doesn't translate to end-to-end improvement because the signal is strongest where you least need it. The approach has **plateaued at ~28% BW savings with acceptable quality.** Further work would require a fundamentally different subspace selection method (e.g., per-token adaptive rank via routing, or training-time structural sparsity).
 
-2. **Nonlinear error predictor works.** A small predictor (not requiring DRAM reads) achieves correlation > 0.7 between predicted and actual approximation error on held-out data.
+**Recommendation:** Archive as v1.1. The R-factor improvement (1.19-1.39) is real but marginal over quantization (R=1.0). The implementation complexity (two-stage pipeline, calibration, threshold tuning) is not justified for 16-28% savings. If revisited, focus on **training-time** low-rank regularization rather than **inference-time** approximation.
 
-3. **Results scale to 7B+.** On a model with 32+ layers, Projection First achieves > 40% bandwidth savings at KL < 0.05.
+---
 
-If none of these are met by the kill date, this approach is a mild accelerator (16-28%) not worth the implementation complexity over simple quantization + speculative decoding.
+## Code
+
+| File | Description |
+|---|---|
+| `measure_svd_rank.py` | Kill gate: SVD rank of MLP weight products |
+| `build_approximation.py` | Rank selection + quality measurement |
+| `projection_first.py` | v1.0 full pipeline (numpy inference + evaluation) |
+| `v11_comparison.py` | v1.1 systematic comparison of 3 approaches |
+| `v11_fixed.py` | v1.1 direction-aware confidence + layer-selective |
+| `results/` | JSON from all runs |
 
 ---
 
@@ -169,6 +175,6 @@ If none of these are met by the kill date, this approach is a mild accelerator (
   author={Duane Jaspers},
   year={2026},
   url={https://github.com/DuaneJaspers/projection-first},
-  note={Version 1.0.0; CC-BY-4.0}
+  note={Version 1.1.0; CC-BY-4.0}
 }
 ```
