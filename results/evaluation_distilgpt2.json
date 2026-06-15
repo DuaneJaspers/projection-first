@@ -1,0 +1,625 @@
+{
+  "model": "distilgpt2",
+  "config": {
+    "d": 768,
+    "n_layers": 6,
+    "d_intermediate": 3072,
+    "target_cos_sim": 0.99
+  },
+  "compression_stats": [
+    {
+      "layer": 0,
+      "k": 169,
+      "k_frac": 0.25,
+      "compression": 18.165688172995115,
+      "mean_cos_sim": 0.9998216944716493,
+      "test_mean_cos_sim": 0.7842140081861687,
+      "frac_above_target": 1.0,
+      "test_frac_above_target": 0.25,
+      "error_predictor_corr": -0.22387498001998285,
+      "score": 1.259251854941549
+    },
+    {
+      "layer": 1,
+      "k": 169,
+      "k_frac": 0.25,
+      "compression": 18.165688172995115,
+      "mean_cos_sim": 0.9855722283693314,
+      "test_mean_cos_sim": 0.505239356734949,
+      "frac_above_target": 0.6094674556213018,
+      "test_frac_above_target": 0.1,
+      "error_predictor_corr": -0.3041935188393965,
+      "score": 0.7674730240176305
+    },
+    {
+      "layer": 2,
+      "k": 169,
+      "k_frac": 0.25,
+      "compression": 18.165688172995115,
+      "mean_cos_sim": 0.9921612950011246,
+      "test_mean_cos_sim": 0.52092868554739,
+      "frac_above_target": 0.6804733727810651,
+      "test_frac_above_target": 0.1,
+      "error_predictor_corr": -0.36925674694788896,
+      "score": 0.8568873569128884
+    },
+    {
+      "layer": 3,
+      "k": 169,
+      "k_frac": 0.25,
+      "compression": 18.165688172995115,
+      "mean_cos_sim": 0.9959108300702488,
+      "test_mean_cos_sim": 0.6396970412312769,
+      "frac_above_target": 0.9467455621301775,
+      "test_frac_above_target": 0.1,
+      "error_predictor_corr": -0.12663795978134654,
+      "score": 1.1921911052701055
+    },
+    {
+      "layer": 4,
+      "k": 169,
+      "k_frac": 0.25,
+      "compression": 18.165688172995115,
+      "mean_cos_sim": 0.9982956613883913,
+      "test_mean_cos_sim": 0.8720616872169111,
+      "frac_above_target": 1.0,
+      "test_frac_above_target": 0.1,
+      "error_predictor_corr": 0.319622692924564,
+      "score": 1.259251854941549
+    },
+    {
+      "layer": 5,
+      "k": 92,
+      "k_frac": 0.12,
+      "compression": 33.369579361262765,
+      "mean_cos_sim": 0.9961413427804915,
+      "test_mean_cos_sim": 0.9444266852844323,
+      "frac_above_target": 0.9171597633136095,
+      "test_frac_above_target": 0.1,
+      "error_predictor_corr": 0.3782601856337607,
+      "score": 1.397155996997032
+    }
+  ],
+  "evaluation": [
+    {
+      "text": "The quick brown fox jumps over the lazy dog",
+      "threshold": 0.1,
+      "kl_divergence": 0.0004272050119754589,
+      "top1_match": true,
+      "top5_overlap": 1.0,
+      "skip_rate": 0.07407407407407407,
+      "mlp_bytes": 947874448
+    },
+    {
+      "text": "The quick brown fox jumps over the lazy dog",
+      "threshold": 0.5,
+      "kl_divergence": 0.0004272050119754589,
+      "top1_match": true,
+      "top5_overlap": 1.0,
+      "skip_rate": 0.07407407407407407,
+      "mlp_bytes": 947874448
+    },
+    {
+      "text": "The quick brown fox jumps over the lazy dog",
+      "threshold": 1.0,
+      "kl_divergence": 0.00042893700634388365,
+      "top1_match": true,
+      "top5_overlap": 1.0,
+      "skip_rate": 0.12962962962962962,
+      "mlp_bytes": 894368380
+    },
+    {
+      "text": "The quick brown fox jumps over the lazy dog",
+      "threshold": 2.0,
+      "kl_divergence": 0.008908955330236194,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.3148148148148148,
+      "mlp_bytes": 716014820
+    },
+    {
+      "text": "The quick brown fox jumps over the lazy dog",
+      "threshold": 5.0,
+      "kl_divergence": 0.019116509776176092,
+      "top1_match": true,
+      "top5_overlap": 1.0,
+      "skip_rate": 0.5925925925925926,
+      "mlp_bytes": 448484480
+    },
+    {
+      "text": "The quick brown fox jumps over the lazy dog",
+      "threshold": 1000.0,
+      "kl_divergence": 0.7210132579284593,
+      "top1_match": false,
+      "top5_overlap": 0.6,
+      "skip_rate": 1.0,
+      "mlp_bytes": 51846084
+    },
+    {
+      "text": "In machine learning, a neural network consists of",
+      "threshold": 0.1,
+      "kl_divergence": 0.02258555905240237,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.05555555555555555,
+      "mlp_bytes": 965709804
+    },
+    {
+      "text": "In machine learning, a neural network consists of",
+      "threshold": 0.5,
+      "kl_divergence": 0.02258555905240237,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.05555555555555555,
+      "mlp_bytes": 965709804
+    },
+    {
+      "text": "In machine learning, a neural network consists of",
+      "threshold": 1.0,
+      "kl_divergence": 0.022585500532095813,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.1111111111111111,
+      "mlp_bytes": 912203736
+    },
+    {
+      "text": "In machine learning, a neural network consists of",
+      "threshold": 2.0,
+      "kl_divergence": 0.022600393980723155,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.24074074074074073,
+      "mlp_bytes": 787356244
+    },
+    {
+      "text": "In machine learning, a neural network consists of",
+      "threshold": 5.0,
+      "kl_divergence": 0.030794416156587553,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.5,
+      "mlp_bytes": 537661260
+    },
+    {
+      "text": "In machine learning, a neural network consists of",
+      "threshold": 1000.0,
+      "kl_divergence": 0.8696078626170585,
+      "top1_match": true,
+      "top5_overlap": 0.6,
+      "skip_rate": 1.0,
+      "mlp_bytes": 51846084
+    },
+    {
+      "text": "The capital of France is Paris and the capital of",
+      "threshold": 0.1,
+      "kl_divergence": 0.01857518362206223,
+      "top1_match": true,
+      "top5_overlap": 1.0,
+      "skip_rate": 0.06666666666666667,
+      "mlp_bytes": 1061120656
+    },
+    {
+      "text": "The capital of France is Paris and the capital of",
+      "threshold": 0.5,
+      "kl_divergence": 0.01857518362206223,
+      "top1_match": true,
+      "top5_overlap": 1.0,
+      "skip_rate": 0.06666666666666667,
+      "mlp_bytes": 1061120656
+    },
+    {
+      "text": "The capital of France is Paris and the capital of",
+      "threshold": 1.0,
+      "kl_divergence": 0.0185759780655495,
+      "top1_match": true,
+      "top5_overlap": 1.0,
+      "skip_rate": 0.11666666666666667,
+      "mlp_bytes": 1007614588
+    },
+    {
+      "text": "The capital of France is Paris and the capital of",
+      "threshold": 2.0,
+      "kl_divergence": 0.018582033963194147,
+      "top1_match": true,
+      "top5_overlap": 1.0,
+      "skip_rate": 0.2,
+      "mlp_bytes": 918437808
+    },
+    {
+      "text": "The capital of France is Paris and the capital of",
+      "threshold": 5.0,
+      "kl_divergence": 0.026649664072168622,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.55,
+      "mlp_bytes": 543895332
+    },
+    {
+      "text": "The capital of France is Paris and the capital of",
+      "threshold": 1000.0,
+      "kl_divergence": 0.8563091932904694,
+      "top1_match": true,
+      "top5_overlap": 0.6,
+      "skip_rate": 1.0,
+      "mlp_bytes": 57606760
+    },
+    {
+      "text": "She opened the door and saw a beautiful",
+      "threshold": 0.1,
+      "kl_divergence": 0.00400967647704984,
+      "top1_match": true,
+      "top5_overlap": 1.0,
+      "skip_rate": 0.08333333333333333,
+      "mlp_bytes": 834628240
+    },
+    {
+      "text": "She opened the door and saw a beautiful",
+      "threshold": 0.5,
+      "kl_divergence": 0.0040104832743971,
+      "top1_match": true,
+      "top5_overlap": 1.0,
+      "skip_rate": 0.10416666666666667,
+      "mlp_bytes": 816792884
+    },
+    {
+      "text": "She opened the door and saw a beautiful",
+      "threshold": 1.0,
+      "kl_divergence": 0.003970471990874605,
+      "top1_match": true,
+      "top5_overlap": 1.0,
+      "skip_rate": 0.125,
+      "mlp_bytes": 798957528
+    },
+    {
+      "text": "She opened the door and saw a beautiful",
+      "threshold": 2.0,
+      "kl_divergence": 0.012770287309956795,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.22916666666666666,
+      "mlp_bytes": 709780748
+    },
+    {
+      "text": "She opened the door and saw a beautiful",
+      "threshold": 5.0,
+      "kl_divergence": 0.01236706767847837,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.4791666666666667,
+      "mlp_bytes": 495756476
+    },
+    {
+      "text": "She opened the door and saw a beautiful",
+      "threshold": 1000.0,
+      "kl_divergence": 0.7175946925764058,
+      "top1_match": false,
+      "top5_overlap": 0.6,
+      "skip_rate": 1.0,
+      "mlp_bytes": 46085408
+    },
+    {
+      "text": "To be or not to be that is the",
+      "threshold": 0.1,
+      "kl_divergence": 0.020035459317400365,
+      "top1_match": true,
+      "top5_overlap": 1.0,
+      "skip_rate": 0.07407407407407407,
+      "mlp_bytes": 947874448
+    },
+    {
+      "text": "To be or not to be that is the",
+      "threshold": 0.5,
+      "kl_divergence": 0.05271813546696233,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.1111111111111111,
+      "mlp_bytes": 912203736
+    },
+    {
+      "text": "To be or not to be that is the",
+      "threshold": 1.0,
+      "kl_divergence": 0.052718322511707605,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.2037037037037037,
+      "mlp_bytes": 823026956
+    },
+    {
+      "text": "To be or not to be that is the",
+      "threshold": 2.0,
+      "kl_divergence": 0.045387098031999376,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.37037037037037035,
+      "mlp_bytes": 662508752
+    },
+    {
+      "text": "To be or not to be that is the",
+      "threshold": 5.0,
+      "kl_divergence": 0.03644760295410306,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.5555555555555556,
+      "mlp_bytes": 484155192
+    },
+    {
+      "text": "To be or not to be that is the",
+      "threshold": 1000.0,
+      "kl_divergence": 1.0245640039154769,
+      "top1_match": false,
+      "top5_overlap": 0.4,
+      "skip_rate": 1.0,
+      "mlp_bytes": 51846084
+    },
+    {
+      "text": "The weather today is sunny with a chance of",
+      "threshold": 0.1,
+      "kl_divergence": 0.01141726358128145,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.07407407407407407,
+      "mlp_bytes": 947874448
+    },
+    {
+      "text": "The weather today is sunny with a chance of",
+      "threshold": 0.5,
+      "kl_divergence": 0.01141726358128145,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.07407407407407407,
+      "mlp_bytes": 947874448
+    },
+    {
+      "text": "The weather today is sunny with a chance of",
+      "threshold": 1.0,
+      "kl_divergence": 0.011418744776911153,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.09259259259259259,
+      "mlp_bytes": 930039092
+    },
+    {
+      "text": "The weather today is sunny with a chance of",
+      "threshold": 2.0,
+      "kl_divergence": 0.011465799133389328,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.24074074074074073,
+      "mlp_bytes": 787356244
+    },
+    {
+      "text": "The weather today is sunny with a chance of",
+      "threshold": 5.0,
+      "kl_divergence": 0.03441396109647542,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.5740740740740741,
+      "mlp_bytes": 466319836
+    },
+    {
+      "text": "The weather today is sunny with a chance of",
+      "threshold": 1000.0,
+      "kl_divergence": 0.8721386068463591,
+      "top1_match": true,
+      "top5_overlap": 0.6,
+      "skip_rate": 1.0,
+      "mlp_bytes": 51846084
+    },
+    {
+      "text": "Artificial intelligence will transform the future ",
+      "threshold": 0.1,
+      "kl_divergence": 0.015758094235419354,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.10416666666666667,
+      "mlp_bytes": 816792884
+    },
+    {
+      "text": "Artificial intelligence will transform the future ",
+      "threshold": 0.5,
+      "kl_divergence": 0.015758876430851106,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.125,
+      "mlp_bytes": 798957528
+    },
+    {
+      "text": "Artificial intelligence will transform the future ",
+      "threshold": 1.0,
+      "kl_divergence": 0.015763148161844327,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.16666666666666666,
+      "mlp_bytes": 763286816
+    },
+    {
+      "text": "Artificial intelligence will transform the future ",
+      "threshold": 2.0,
+      "kl_divergence": 0.015765459131384593,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.2708333333333333,
+      "mlp_bytes": 674110036
+    },
+    {
+      "text": "Artificial intelligence will transform the future ",
+      "threshold": 5.0,
+      "kl_divergence": 0.02825018184732099,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.5208333333333334,
+      "mlp_bytes": 460085764
+    },
+    {
+      "text": "Artificial intelligence will transform the future ",
+      "threshold": 1000.0,
+      "kl_divergence": 0.8205849899617896,
+      "top1_match": true,
+      "top5_overlap": 0.6,
+      "skip_rate": 1.0,
+      "mlp_bytes": 46085408
+    },
+    {
+      "text": "The square root of 144 is",
+      "threshold": 0.1,
+      "kl_divergence": 0.03114933549151775,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.05555555555555555,
+      "mlp_bytes": 643806536
+    },
+    {
+      "text": "The square root of 144 is",
+      "threshold": 0.5,
+      "kl_divergence": 0.03114933549151775,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.05555555555555555,
+      "mlp_bytes": 643806536
+    },
+    {
+      "text": "The square root of 144 is",
+      "threshold": 1.0,
+      "kl_divergence": 0.03114930689959754,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.08333333333333333,
+      "mlp_bytes": 625971180
+    },
+    {
+      "text": "The square root of 144 is",
+      "threshold": 2.0,
+      "kl_divergence": 0.03124187011738317,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.2222222222222222,
+      "mlp_bytes": 536794400
+    },
+    {
+      "text": "The square root of 144 is",
+      "threshold": 5.0,
+      "kl_divergence": 0.14019910204465735,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.5277777777777778,
+      "mlp_bytes": 340605484
+    },
+    {
+      "text": "The square root of 144 is",
+      "threshold": 1000.0,
+      "kl_divergence": 0.9272371605225042,
+      "top1_match": false,
+      "top5_overlap": 0.6,
+      "skip_rate": 1.0,
+      "mlp_bytes": 34564056
+    },
+    {
+      "text": "Once upon a time in a galaxy far far away",
+      "threshold": 0.1,
+      "kl_divergence": 0.004761463964643683,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.06666666666666667,
+      "mlp_bytes": 1061120656
+    },
+    {
+      "text": "Once upon a time in a galaxy far far away",
+      "threshold": 0.5,
+      "kl_divergence": 0.00476819937317055,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.08333333333333333,
+      "mlp_bytes": 1043285300
+    },
+    {
+      "text": "Once upon a time in a galaxy far far away",
+      "threshold": 1.0,
+      "kl_divergence": 0.017274097102836977,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.16666666666666666,
+      "mlp_bytes": 954108520
+    },
+    {
+      "text": "Once upon a time in a galaxy far far away",
+      "threshold": 2.0,
+      "kl_divergence": 0.01722658776701315,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.31666666666666665,
+      "mlp_bytes": 793590316
+    },
+    {
+      "text": "Once upon a time in a galaxy far far away",
+      "threshold": 5.0,
+      "kl_divergence": 0.17268500278107318,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.55,
+      "mlp_bytes": 543895332
+    },
+    {
+      "text": "Once upon a time in a galaxy far far away",
+      "threshold": 1000.0,
+      "kl_divergence": 0.5797147076460482,
+      "top1_match": false,
+      "top5_overlap": 0.6,
+      "skip_rate": 1.0,
+      "mlp_bytes": 57606760
+    },
+    {
+      "text": "Quantum mechanics describes the behavior of partic",
+      "threshold": 0.1,
+      "kl_divergence": -5.0225698219516395e-06,
+      "top1_match": true,
+      "top5_overlap": 1.0,
+      "skip_rate": 0.041666666666666664,
+      "mlp_bytes": 870298952
+    },
+    {
+      "text": "Quantum mechanics describes the behavior of partic",
+      "threshold": 0.5,
+      "kl_divergence": -5.0228733945834e-06,
+      "top1_match": true,
+      "top5_overlap": 1.0,
+      "skip_rate": 0.0625,
+      "mlp_bytes": 852463596
+    },
+    {
+      "text": "Quantum mechanics describes the behavior of partic",
+      "threshold": 1.0,
+      "kl_divergence": -5.0228733945834e-06,
+      "top1_match": true,
+      "top5_overlap": 1.0,
+      "skip_rate": 0.0625,
+      "mlp_bytes": 852463596
+    },
+    {
+      "text": "Quantum mechanics describes the behavior of partic",
+      "threshold": 2.0,
+      "kl_divergence": 0.0038501512695892906,
+      "top1_match": true,
+      "top5_overlap": 1.0,
+      "skip_rate": 0.22916666666666666,
+      "mlp_bytes": 709780748
+    },
+    {
+      "text": "Quantum mechanics describes the behavior of partic",
+      "threshold": 5.0,
+      "kl_divergence": 0.03713145890905884,
+      "top1_match": true,
+      "top5_overlap": 0.8,
+      "skip_rate": 0.5416666666666666,
+      "mlp_bytes": 442250408
+    },
+    {
+      "text": "Quantum mechanics describes the behavior of partic",
+      "threshold": 1000.0,
+      "kl_divergence": 0.6519515063901814,
+      "top1_match": false,
+      "top5_overlap": 0.6,
+      "skip_rate": 1.0,
+      "mlp_bytes": 46085408
+    }
+  ]
+}
