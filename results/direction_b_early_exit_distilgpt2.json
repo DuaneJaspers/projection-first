@@ -1,0 +1,11 @@
+{
+  "model": "distilgpt2",
+  "d": 768,
+  "n_layers": 6,
+  "d_int": 3072,
+  "heuristics": [
+    "fixed_layer_2",
+    "fixed_layer_3",
+    "fixed_layer_4"
+  ]
+}
