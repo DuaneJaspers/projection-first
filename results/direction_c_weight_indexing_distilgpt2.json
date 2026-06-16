@@ -1,0 +1,195 @@
+{
+  "model": "distilgpt2",
+  "d": 768,
+  "n_layers": 6,
+  "d_int": 3072,
+  "k_fracs": [
+    0.0625,
+    0.125,
+    0.25
+  ],
+  "m_fracs": [
+    0.125,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "quality_results": [
+    {
+      "layer": 0,
+      "m": 384,
+      "m_frac": 0.125,
+      "mean_accuracy": 0.9132573097979526,
+      "min_accuracy": 0.1111111111111111
+    },
+    {
+      "layer": 1,
+      "m": 384,
+      "m_frac": 0.125,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    },
+    {
+      "layer": 2,
+      "m": 384,
+      "m_frac": 0.125,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    },
+    {
+      "layer": 3,
+      "m": 384,
+      "m_frac": 0.125,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    },
+    {
+      "layer": 4,
+      "m": 384,
+      "m_frac": 0.125,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    },
+    {
+      "layer": 5,
+      "m": 384,
+      "m_frac": 0.125,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    },
+    {
+      "layer": 0,
+      "m": 768,
+      "m_frac": 0.25,
+      "mean_accuracy": 0.9524389588567282,
+      "min_accuracy": 0.2222222222222222
+    },
+    {
+      "layer": 1,
+      "m": 768,
+      "m_frac": 0.25,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    },
+    {
+      "layer": 2,
+      "m": 768,
+      "m_frac": 0.25,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    },
+    {
+      "layer": 3,
+      "m": 768,
+      "m_frac": 0.25,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    },
+    {
+      "layer": 4,
+      "m": 768,
+      "m_frac": 0.25,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    },
+    {
+      "layer": 5,
+      "m": 768,
+      "m_frac": 0.25,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    },
+    {
+      "layer": 0,
+      "m": 1536,
+      "m_frac": 0.5,
+      "mean_accuracy": 0.9968599033816424,
+      "min_accuracy": 0.875
+    },
+    {
+      "layer": 1,
+      "m": 1536,
+      "m_frac": 0.5,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    },
+    {
+      "layer": 2,
+      "m": 1536,
+      "m_frac": 0.5,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    },
+    {
+      "layer": 3,
+      "m": 1536,
+      "m_frac": 0.5,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    },
+    {
+      "layer": 4,
+      "m": 1536,
+      "m_frac": 0.5,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    },
+    {
+      "layer": 5,
+      "m": 1536,
+      "m_frac": 0.5,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    },
+    {
+      "layer": 0,
+      "m": 2304,
+      "m_frac": 0.75,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    },
+    {
+      "layer": 1,
+      "m": 2304,
+      "m_frac": 0.75,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    },
+    {
+      "layer": 2,
+      "m": 2304,
+      "m_frac": 0.75,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    },
+    {
+      "layer": 3,
+      "m": 2304,
+      "m_frac": 0.75,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    },
+    {
+      "layer": 4,
+      "m": 2304,
+      "m_frac": 0.75,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    },
+    {
+      "layer": 5,
+      "m": 2304,
+      "m_frac": 0.75,
+      "mean_accuracy": 1.0,
+      "min_accuracy": 1.0
+    }
+  ],
+  "end_to_end": {
+    "k_frac": 0.25,
+    "m_frac": 0.75,
+    "kl": 0.4928325711567708,
+    "top1": 0.4,
+    "top5": 0.7,
+    "bw_savings": -0.375
+  }
+}

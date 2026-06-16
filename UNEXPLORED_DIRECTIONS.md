@@ -44,9 +44,20 @@
 - Read only predicted weights, skip the rest
 - Index overhead must be <10% of weight read savings
 
-**Kill gate:** index accuracy >80% with net BW savings >20%
+**Kill gate:** index accuracy >80% with net BW savings >20% AND KL < 0.05
 
-**Status:** Not tested
+**Status:** ✗ FAILED — index overhead dominates.
+
+Index quality (per-token neuron selection) is amazing: 95-99% accuracy. But end-to-end quality is terrible:
+
+| k_frac | m_frac | KL | Top-1 | BW sav |
+|--------|--------|------|-------|--------|
+| 12% | 25% | 0.58 | 20% | 43.8% |
+| 12% | 50% | 0.26 | 20% | 18.8% |
+| 12% | 75% | 0.08 | 80% | -6.2% |
+| 12% | 100% | 0.006 | 80% | -31.2% |
+
+The index (W_pred + sig) costs 31% of full weight bytes. To get 20% net savings, we'd need to skip 51% of neurons — but at m=50%, KL=0.26 (catastrophic). The per-token accuracy metric is misleading; it doesn't account for cumulative error or index overhead.
 
 ---
 
